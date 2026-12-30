@@ -42,6 +42,7 @@ namespace Headroom
                 settings.AlwaysOnTop = ReadBool(root, "alwaysOnTop", settings.AlwaysOnTop);
                 settings.ShowCodex = ReadBool(root, "showCodex", settings.ShowCodex);
                 settings.ShowClaude = ReadBool(root, "showClaude", settings.ShowClaude);
+                settings.ShowClaudeAccount = ReadBool(root, "showClaudeAccount", settings.ShowClaudeAccount);
                 settings.LayoutMode = NormalizeLayoutMode(ReadString(root, "layoutMode", settings.LayoutMode));
                 settings.ServiceOrder = NormalizeServiceOrder(ReadString(root, "serviceOrder", settings.ServiceOrder));
                 settings.CodexShowUsed = ReadBool(root, "codexShowUsed", settings.CodexShowUsed);
@@ -77,6 +78,7 @@ namespace Headroom
                     { "alwaysOnTop", settings.AlwaysOnTop },
                     { "showCodex", settings.ShowCodex },
                     { "showClaude", settings.ShowClaude },
+                    { "showClaudeAccount", settings.ShowClaudeAccount },
                     { "layoutMode", settings.LayoutMode },
                     { "serviceOrder", settings.ServiceOrder },
                     { "codexShowUsed", settings.CodexShowUsed },

@@ -14,6 +14,7 @@ namespace Headroom
         public string DebugName;
         public string DebugText;
         public bool CredentialRefreshed;
+        public string AccessToken;
 
         public static UsageFetchResult LoginRequired(string name, string source)
         {
@@ -105,14 +106,14 @@ namespace Headroom
 
                             string json = await resp.Content.ReadAsStringAsync();
                             var data = UsageParsers.ParseClaudeApi(json);
-                            data.Account = await TryFetchAccountAsync(httpClient, credentials.AccessToken);
                             return new UsageFetchResult
                             {
                                 Data = data,
                                 Status = data.Status,
                                 DebugName = "claude-api.txt",
                                 DebugText = json,
-                                CredentialRefreshed = credentialRefreshed
+                                CredentialRefreshed = credentialRefreshed,
+                                AccessToken = credentials.AccessToken
                             };
                         }
                     }
@@ -125,10 +126,8 @@ namespace Headroom
             return UsageFetchResult.FetchError("claude-api-error.txt", "No response");
         }
 
-        // Best-effort lookup of the signed-in account. Never throws and never affects the
-        // usage result: a failure here just leaves the card without an account label. The
-        // token is already in hand, so this costs one extra GET per successful refresh.
-        static async Task<string> TryFetchAccountAsync(HttpClient httpClient, string accessToken)
+        // Best-effort lookup of the signed-in account. Never throws; returns null on failure.
+        public static async Task<string> TryFetchAccountAsync(HttpClient httpClient, string accessToken)
         {
             try
             {

@@ -19,6 +19,8 @@ namespace Headroom
         public DateTime? BoostUntil;
         public double? DisplayedFivePct;
         public double? DisplayedWeekPct;
+        public string Account;
+        public string AccountToken;
 
         public ServiceState(string name, string url, Color accent)
         {
@@ -40,7 +42,6 @@ namespace Headroom
         public string Name;
         public string Source;
         public string Status;
-        public string Account;
         public DateTime UpdatedAt;
         public double? FiveHourUsed;
         public double? WeeklyUsed;
@@ -112,6 +113,7 @@ namespace Headroom
         public bool AlwaysOnTop = false;
         public bool ShowCodex = true;
         public bool ShowClaude = true;
+        public bool ShowClaudeAccount = true;
         public string LayoutMode = "horizontal";
         public string ServiceOrder = "claude-codex";
         public bool CodexShowUsed = false;
@@ -174,6 +176,7 @@ namespace Headroom
             AlwaysOnTop = other.AlwaysOnTop;
             ShowCodex = other.ShowCodex;
             ShowClaude = other.ShowClaude;
+            ShowClaudeAccount = other.ShowClaudeAccount;
             LayoutMode = other.LayoutMode;
             ServiceOrder = other.ServiceOrder;
             CodexShowUsed = other.CodexShowUsed;

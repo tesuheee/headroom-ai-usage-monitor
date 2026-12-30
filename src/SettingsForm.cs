@@ -37,6 +37,7 @@ namespace Headroom
         readonly DarkComboBox topMost   = new DarkComboBox();
         readonly DarkComboBox showCodex  = new DarkComboBox();
         readonly DarkComboBox showClaude = new DarkComboBox();
+        readonly DarkComboBox showClaudeAccount = new DarkComboBox();
         readonly DarkComboBox claudeLoginMethod = new DarkComboBox();
         readonly DarkComboBox codexLoginMethod = new DarkComboBox();
         readonly DarkTextBox warningPercent = new DarkTextBox();
@@ -191,6 +192,8 @@ namespace Headroom
             AddRow(leftCard, "表示順", "Service order", "先頭のカード", "First card", serviceOrder, ref leftY);
             AddRow(leftCard, "Codex トークン表示", "Codex token display", "残量 / 使用量", "remaining / used", codexMode, ref leftY);
             AddRow(leftCard, "Claude トークン表示", "Claude token display", "残量 / 使用量", "remaining / used", claudeMode, ref leftY);
+            SetupCombo(showClaudeAccount, settings.ShowClaudeAccount ? "enabled" : "disabled", new[] { T("有効", "Enabled"), T("無効", "Disabled") });
+            AddRow(leftCard, "Claude アカウント表示", "Claude account label", "", "", showClaudeAccount, ref leftY);
             AddRow(leftCard, "5時間リセット表示", "5h reset display", "", "", fiveResetMode, ref leftY);
             AddRow(leftCard, "週リセット表示", "Weekly reset display", "", "", weeklyResetMode, ref leftY);
 
@@ -542,6 +545,7 @@ namespace Headroom
             else if (box == claudeLoginMethod || box == codexLoginMethod) box.SelectedIndex = LoginMethodIndex(value);
             else if (box == topMost)                           box.SelectedIndex = string.Equals(value, "enabled",   StringComparison.OrdinalIgnoreCase) ? 0 : 1;
             else if (box == showCodex || box == showClaude)   box.SelectedIndex = string.Equals(value, "enabled",   StringComparison.OrdinalIgnoreCase) ? 0 : 1;
+            else if (box == showClaudeAccount)                 box.SelectedIndex = string.Equals(value, "enabled",   StringComparison.OrdinalIgnoreCase) ? 0 : 1;
             else if (box == language)                          box.SelectedIndex = string.Equals(value, "en",        StringComparison.OrdinalIgnoreCase) ? 1 : 0;
         }
 
@@ -703,6 +707,7 @@ namespace Headroom
             serviceOrder.SelectedIndexChanged += apply;
             codexMode.SelectedIndexChanged += apply;
             claudeMode.SelectedIndexChanged += apply;
+            showClaudeAccount.SelectedIndexChanged += apply;
             fiveResetMode.SelectedIndexChanged += apply;
             weeklyResetMode.SelectedIndexChanged += apply;
             warningPercent.TextChanged += apply;
@@ -721,6 +726,7 @@ namespace Headroom
             int topMostSel  = topMost.SelectedIndex;
             int showCxSel   = showCodex.SelectedIndex;
             int showClSel   = showClaude.SelectedIndex;
+            int showAccountSel = showClaudeAccount.SelectedIndex;
             int claudeLoginSel = claudeLoginMethod.SelectedIndex;
             int codexLoginSel  = codexLoginMethod.SelectedIndex;
 
@@ -759,6 +765,10 @@ namespace Headroom
             showClaude.Items.Clear();
             showClaude.Items.AddRange(new[] { T("有効", "Enabled"), T("無効", "Disabled") });
             showClaude.SelectedIndex = Math.Max(0, Math.Min(1, showClSel));
+
+            showClaudeAccount.Items.Clear();
+            showClaudeAccount.Items.AddRange(new[] { T("有効", "Enabled"), T("無効", "Disabled") });
+            showClaudeAccount.SelectedIndex = Math.Max(0, Math.Min(1, showAccountSel));
 
             claudeLoginMethod.Items.Clear();
             claudeLoginMethod.Items.AddRange(new[] { T("ブラウザOAuth", "Browser OAuth"), "CLI", T("自動", "Auto") });
@@ -800,6 +810,7 @@ namespace Headroom
             settings.ServiceOrder = serviceOrder.SelectedIndex == 1 ? "codex-claude" : "claude-codex";
             settings.CodexShowUsed = codexMode.SelectedIndex == 1;
             settings.ClaudeShowUsed = claudeMode.SelectedIndex == 1;
+            settings.ShowClaudeAccount = showClaudeAccount.SelectedIndex == 0;
             settings.FiveHourResetMode = fiveResetMode.SelectedIndex == 1 ? "relative" : "time";
             settings.WeeklyResetMode   = weeklyResetMode.SelectedIndex == 1 ? "relative" : "time";
             int warning = ReadBoxInt(warningPercent, settings.WarningRemainingPercent, 1, 99);

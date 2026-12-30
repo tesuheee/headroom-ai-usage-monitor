@@ -192,12 +192,6 @@ namespace Headroom
             using (var dim = new SolidBrush(Color.FromArgb(185, 190, 205)))
             {
                 g.DrawString(state.Name, title, white, x + 30, y + 10);
-                string account = state.Data != null ? state.Data.Account : null;
-                if (!string.IsNullOrEmpty(account))
-                {
-                    using (var accountFont = new Font("Segoe UI", ResetFontSize, FontStyle.Regular))
-                        g.DrawString(account, accountFont, dim, x + 30, y + 32);
-                }
                 int badgeX = x + 100;
                 if (stale)
                     badgeX += DrawBadge(g, T("古い", "Stale"), badgeX, y + 14, Color.FromArgb(110, 85, 20), Color.FromArgb(180, 150, 50)) + 6;
@@ -229,6 +223,8 @@ namespace Headroom
                 int rowGap = Math.Max(2, Math.Min(10, free / 4));
                 int firstY = contentTop + topPad;
                 int secondY = firstY + rowHeight + rowGap;
+                if (settings.ShowClaudeAccount && !string.IsNullOrEmpty(state.Account))
+                    DrawAccount(g, state.Account, reset, dim, x + 30, y + 32, w - 44, firstY - 4);
                 bool fiveLockedByWeekly = weekRemain.HasValue && weekRemain.Value <= 0;
                 Color fiveAccent = fiveLockedByWeekly ? Color.FromArgb(58, 60, 68) : state.Accent;
                 bool resetTrackingAllowed = state.Status != "rate_limited" && !state.ManuallyLoggedOut;
@@ -237,6 +233,18 @@ namespace Headroom
                 bool weekResetTracking = resetTrackingAllowed && RefreshPolicy.IsResetDueOrPast(state.Data.WeeklyReset, now);
                 DrawRow(g, T("５時間", "5h"), state.Data.FiveHourDisplayPercent(showUsed), state.DisplayedFivePct, showUsed, false, state.Data.FiveHourReset, state.Data.FiveHourNotStarted, settings.FiveHourResetMode, x, firstY, w, fiveAccent, label, reset, num, white, muted, dim, keyPrefix + "-fiveMode", keyPrefix + "-fiveResetLabel", fiveLockedByWeekly, fiveResetTracking);
                 DrawRow(g, T("１週間", "1W"), state.Data.WeeklyDisplayPercent(showUsed), state.DisplayedWeekPct, showUsed, true, state.Data.WeeklyReset, state.Data.WeeklyNotStarted, settings.WeeklyResetMode, x, secondY, w, state.Accent, label, reset, num, white, muted, dim, keyPrefix + "-weekMode", keyPrefix + "-weekResetLabel", false, weekResetTracking);
+            }
+        }
+
+        // Skipped when the card is too short to fit the label above the first quota row.
+        static void DrawAccount(Graphics g, string account, Font font, Brush brush, int x, int y, int width, int bottomLimit)
+        {
+            if (y + font.Height > bottomLimit) return;
+            using (var format = new StringFormat())
+            {
+                format.FormatFlags = StringFormatFlags.NoWrap;
+                format.Trimming = StringTrimming.EllipsisCharacter;
+                g.DrawString(account, font, brush, new RectangleF(x, y, width, font.Height), format);
             }
         }
 

@@ -28,6 +28,7 @@ namespace Headroom
             string path = Path.Combine(dir, "missing", "settings.json");
             var settings = SettingsStore.Load(path, null);
             Equal("en", settings.Language, "default language");
+            True(settings.ShowClaudeAccount, "default show claude account");
             Equal("claude-codex", settings.ServiceOrder, "default service order");
             True(File.Exists(path), "default settings file created");
         }
@@ -45,6 +46,7 @@ namespace Headroom
                 "\"alwaysOnTop\":true," +
                 "\"showCodex\":false," +
                 "\"showClaude\":true," +
+                "\"showClaudeAccount\":false," +
                 "\"layoutMode\":\"vertical\"," +
                 "\"serviceOrder\":\"codex-claude\"," +
                 "\"codexLoginMethod\":\"auto\"," +
@@ -65,6 +67,7 @@ namespace Headroom
             True(settings.AlwaysOnTop, "always on top");
             True(!settings.ShowCodex, "show codex");
             True(settings.ShowClaude, "show claude");
+            True(!settings.ShowClaudeAccount, "show claude account");
             Equal("vertical", settings.LayoutMode, "layout");
             Equal("codex-claude", settings.ServiceOrder, "service order");
             Equal("auto", settings.CodexLoginMethod, "codex login");
@@ -77,6 +80,7 @@ namespace Headroom
             settings.Width = 777;
             SettingsStore.Save(path, settings);
             var saved = SettingsStore.Load(path, null);
+            True(!saved.ShowClaudeAccount, "saved show claude account");
             Equal(777, saved.Width, "saved width");
         }
 

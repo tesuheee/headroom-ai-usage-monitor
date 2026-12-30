@@ -103,7 +103,7 @@ Open with the ⚙ icon on the side rail.
 
 - **General** — language, always on top, enable/disable each service
 - **Account** — login/logout controls and per-service login method (Browser OAuth / CLI / Auto)
-- **Layout** — arrangement, service order, per-service remaining/used, per-quota reset format
+- **Layout** — arrangement, service order, per-service remaining/used, Claude account label on/off, per-quota reset format
 - **Refresh** — normal interval (15 min default), Boost duration / interval (30 min / 1 min default)
 - **Thresholds** — yellow at 50%, red at 30% (configurable)
 

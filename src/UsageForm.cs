@@ -108,9 +108,8 @@ namespace Headroom
             if (HeadroomOptions.FixtureMode) SetupFixtureWatcher();
             else SetupCredentialWatchers();
 
-            // The Run key is the source of truth, not settings.json. A user who removes
-            // the entry from Task Manager's Startup tab -- or moves the portable exe --
-            // should not be silently overridden by a stale setting.
+            // The Run key is the source of truth for this setting: an entry removed outside
+            // the app stays removed, and the path follows the exe when it is moved.
             if (!HeadroomOptions.FixtureMode)
             {
                 StartupRegistration.RefreshPathIfRegistered();

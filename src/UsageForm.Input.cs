@@ -287,6 +287,10 @@ namespace Headroom
                     ApplyLayoutMinimumSize();
                     if (layoutChanged || dlg.ResetRequested) ApplyIdealSize();
                     TopMost = settings.AlwaysOnTop;
+                    // Registered only once the dialog is confirmed. The setting stores the
+                    // resulting state, which differs from the request if the write fails.
+                    if (!HeadroomOptions.FixtureMode)
+                        settings.StartWithWindows = StartupRegistration.Apply(settings.StartWithWindows);
                     settings.Save();
                 }
                 if (dlg.LoginClaude) await OpenLoginAsync(claude);

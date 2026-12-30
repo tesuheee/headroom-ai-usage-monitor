@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -817,9 +817,7 @@ namespace Headroom
             settings.WarningRemainingPercent = Math.Max(critical, warning);
             settings.CriticalRemainingPercent = Math.Min(critical, settings.WarningRemainingPercent);
             settings.AlwaysOnTop = topMost.SelectedIndex == 0;
-            // The registry is the source of truth: if the write fails (policy, locked
-            // hive) the setting must not claim a state the machine does not have.
-            settings.StartWithWindows = StartupRegistration.Apply(startWithWindows.SelectedIndex == 0);
+            settings.StartWithWindows = startWithWindows.SelectedIndex == 0;
         }
 
         static string LoginMethodValue(int selectedIndex)

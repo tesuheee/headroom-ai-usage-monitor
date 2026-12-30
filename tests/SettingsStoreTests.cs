@@ -16,7 +16,7 @@ namespace Headroom
                 TestLegacyMigration(dir);
                 TestInvalidJsonFallsBack(dir);
                 TestStartupCommandQuoting();
-            Console.WriteLine("SettingsStoreTests: passed");
+                Console.WriteLine("SettingsStoreTests: passed");
             }
             finally
             {
@@ -30,6 +30,7 @@ namespace Headroom
             var settings = SettingsStore.Load(path, null);
             Equal("en", settings.Language, "default language");
             Equal("claude-codex", settings.ServiceOrder, "default service order");
+            True(!settings.StartWithWindows, "default start with windows");
             True(File.Exists(path), "default settings file created");
         }
 
@@ -44,6 +45,7 @@ namespace Headroom
                 "\"boostDurationMinutes\":40," +
                 "\"boostIntervalMinutes\":2," +
                 "\"alwaysOnTop\":true," +
+                "\"startWithWindows\":true," +
                 "\"showCodex\":false," +
                 "\"showClaude\":true," +
                 "\"layoutMode\":\"vertical\"," +
@@ -64,6 +66,7 @@ namespace Headroom
             Equal(40, settings.BoostDurationMinutes, "boost duration");
             Equal(2, settings.BoostIntervalMinutes, "boost interval");
             True(settings.AlwaysOnTop, "always on top");
+            True(settings.StartWithWindows, "start with windows");
             True(!settings.ShowCodex, "show codex");
             True(settings.ShowClaude, "show claude");
             Equal("vertical", settings.LayoutMode, "layout");
@@ -79,6 +82,7 @@ namespace Headroom
             SettingsStore.Save(path, settings);
             var saved = SettingsStore.Load(path, null);
             Equal(777, saved.Width, "saved width");
+            True(saved.StartWithWindows, "saved start with windows");
         }
 
         static void TestLegacyMigration(string dir)

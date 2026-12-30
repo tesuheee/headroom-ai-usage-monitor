@@ -6,11 +6,8 @@ namespace Headroom
 {
     // Starts Headroom at sign-in via the per-user Run key.
     //
-    // Deliberately NOT a Windows service and NOT the HKLM Run key: both need
-    // elevation to install, survive uninstall as orphans, and a service cannot
-    // draw to the user's desktop anyway. HKCU\...\Run needs no admin rights,
-    // is removed with the user profile, and is what Task Manager's Startup tab
-    // shows -- so a user who wants it gone can remove it without this app.
+    // The per-user key needs no admin rights and is removed with the user profile.
+    // Disabling the entry in Task Manager keeps the Run value and is not detected here.
     static class StartupRegistration
     {
         const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -41,33 +38,28 @@ namespace Headroom
             }
         }
 
-        // Returns the state actually achieved, so the caller can reconcile the
-        // setting with reality rather than assuming the write succeeded.
+        // Returns whether the app is registered afterwards.
         public static bool Apply(bool enabled)
         {
             try
             {
-                using (var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, true))
+                using (var key = Registry.CurrentUser.CreateSubKey(RunKeyPath))
                 {
-                    if (key == null) return false;
                     if (enabled)
                     {
-                        string command = CommandFor(Application.ExecutablePath);
-                        if (command == null) return false;
-                        key.SetValue(ValueName, command, RegistryValueKind.String);
+                        key.SetValue(ValueName, CommandFor(Application.ExecutablePath), RegistryValueKind.String);
                     }
                     else
                     {
-                        if (key.GetValue(ValueName) != null) key.DeleteValue(ValueName, false);
+                        key.DeleteValue(ValueName, false);
                     }
                 }
-                return IsEnabled() == enabled;
             }
             catch (Exception ex)
             {
                 DebugLog.Write("startup-error.txt", (enabled ? "enable: " : "disable: ") + ex);
-                return IsEnabled();
             }
+            return IsEnabled();
         }
 
         // The registered path goes stale when the portable exe is moved. Called

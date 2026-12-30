@@ -70,6 +70,11 @@ namespace Headroom
                 UsageFetchResult result = await ClaudeUsageClient.FetchAsync(httpClient, ClaudeCredentialPath);
                 if (result.CredentialRefreshed) lastClaudeCredNotify = DateTime.Now;
                 ApplyFetchResult(service, result);
+                if (!string.IsNullOrEmpty(result.AccessToken))
+                {
+                    // Runs independently so a slow profile response cannot delay the usage refresh.
+                    Task accountUpdate = UpdateClaudeAccountAsync(service, result.AccessToken);
+                }
             }
             catch (Exception ex)
             {
@@ -81,6 +86,22 @@ namespace Headroom
                 service.IsRefreshing = false;
                 Invalidate();
             }
+        }
+
+        // The account is looked up once per access token. A new token clears the label first,
+        // so usage is never shown next to the previous account.
+        async Task UpdateClaudeAccountAsync(ServiceState service, string accessToken)
+        {
+            if (string.Equals(service.AccountToken, accessToken, StringComparison.Ordinal)) return;
+            service.AccountToken = accessToken;
+            service.Account = null;
+
+            string account = await ClaudeUsageClient.TryFetchAccountAsync(httpClient, accessToken);
+            if (!string.Equals(service.AccountToken, accessToken, StringComparison.Ordinal)) return;
+
+            service.Account = account;
+            if (account == null) service.AccountToken = null; // retry on the next refresh
+            Invalidate();
         }
 
         async Task<bool> StartClaudePkceLoginAsync(ServiceState service)

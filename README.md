@@ -9,6 +9,19 @@
 
 Headroom is a compact Windows desktop AI usage monitor for Claude Code and Codex. It shows remaining quota, used quota, reset times, login state, and rate-limit status in a small always-on-top widget.
 
+## Taskbar version
+
+**Headroom Taskbar** shows the same Claude Code and Codex quotas directly inside the Windows 11 taskbar, with no separate window.
+
+<a href="https://github.com/tesuheee/headroom-taskbar">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tesuheee/headroom-taskbar/master/docs/images/taskbar-dark.png">
+    <img src="https://raw.githubusercontent.com/tesuheee/headroom-taskbar/master/docs/images/taskbar-light.png" width="663" alt="Claude, Codex and Muse usage in the Windows 11 taskbar">
+  </picture>
+</a>
+
+**[Headroom Taskbar](https://github.com/tesuheee/headroom-taskbar)** · [Download](https://github.com/tesuheee/headroom-taskbar/releases/latest)
+
 ## Features
 
 - **Side-by-side usage monitoring** — Claude Code and Codex, both 5-hour and weekly quotas, in one floating widget

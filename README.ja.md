@@ -9,6 +9,19 @@
 
 Headroom は Claude Code と Codex の AI 使用量・残量・リセット時刻・ログイン状態を常時表示する、Windows 用の小さなデスクトップウィジェットです。
 
+## タスクバー版
+
+Claude Code と Codex の残量を Windows 11 のタスクバー内に直接表示する **Headroom Taskbar** もあります。ウィンドウを開かずに確認できます。
+
+<a href="https://github.com/tesuheee/headroom-taskbar">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tesuheee/headroom-taskbar/master/docs/images/taskbar-dark.png">
+    <img src="https://raw.githubusercontent.com/tesuheee/headroom-taskbar/master/docs/images/taskbar-light.png" width="663" alt="Windows 11 のタスクバーに表示された Claude・Codex・Muse の使用量">
+  </picture>
+</a>
+
+**[Headroom Taskbar](https://github.com/tesuheee/headroom-taskbar/blob/master/README.ja.md)** · [ダウンロード](https://github.com/tesuheee/headroom-taskbar/releases/latest)
+
 ## できること
 
 - **2サービスを同時モニター** — Claude Code と Codex の 5時間枠・週間枠を、ひとつのフローティングウィジェットでまとめて確認

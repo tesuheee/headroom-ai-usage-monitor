@@ -15,6 +15,7 @@ namespace Headroom
                 TestLoadsJsonValues(dir);
                 TestLegacyMigration(dir);
                 TestInvalidJsonFallsBack(dir);
+                TestStartupCommandQuoting();
                 Console.WriteLine("SettingsStoreTests: passed");
             }
             finally
@@ -30,6 +31,7 @@ namespace Headroom
             Equal("en", settings.Language, "default language");
             True(settings.ShowClaudeAccount, "default show claude account");
             Equal("claude-codex", settings.ServiceOrder, "default service order");
+            True(!settings.StartWithWindows, "default start with windows");
             True(File.Exists(path), "default settings file created");
         }
 
@@ -44,6 +46,7 @@ namespace Headroom
                 "\"boostDurationMinutes\":40," +
                 "\"boostIntervalMinutes\":2," +
                 "\"alwaysOnTop\":true," +
+                "\"startWithWindows\":true," +
                 "\"showCodex\":false," +
                 "\"showClaude\":true," +
                 "\"showClaudeAccount\":false," +
@@ -65,6 +68,7 @@ namespace Headroom
             Equal(40, settings.BoostDurationMinutes, "boost duration");
             Equal(2, settings.BoostIntervalMinutes, "boost interval");
             True(settings.AlwaysOnTop, "always on top");
+            True(settings.StartWithWindows, "start with windows");
             True(!settings.ShowCodex, "show codex");
             True(settings.ShowClaude, "show claude");
             True(!settings.ShowClaudeAccount, "show claude account");
@@ -82,6 +86,7 @@ namespace Headroom
             var saved = SettingsStore.Load(path, null);
             True(!saved.ShowClaudeAccount, "saved show claude account");
             Equal(777, saved.Width, "saved width");
+            True(saved.StartWithWindows, "saved start with windows");
         }
 
         static void TestLegacyMigration(string dir)
@@ -102,6 +107,26 @@ namespace Headroom
             var settings = SettingsStore.Load(path, null);
             Equal("en", settings.Language, "invalid default language");
             Equal(760, settings.Width, "invalid default width");
+        }
+
+        // The Run key value must survive a path containing spaces -- unquoted, Windows
+        // parses at the first space and silently launches the wrong thing (or nothing).
+        static void TestStartupCommandQuoting()
+        {
+            Equal("\"C:\\Program Files\\Headroom\\Headroom.exe\"",
+                StartupRegistration.CommandFor("C:\\Program Files\\Headroom\\Headroom.exe"),
+                "quotes a path containing spaces");
+
+            Equal("\"C:\\Tools\\Headroom.exe\"",
+                StartupRegistration.CommandFor("C:\\Tools\\Headroom.exe"),
+                "quotes a path without spaces");
+
+            Equal("\"C:\\Tools\\Headroom.exe\"",
+                StartupRegistration.CommandFor("\"C:\\Tools\\Headroom.exe\""),
+                "does not double-quote an already-quoted path");
+
+            Equal(null, StartupRegistration.CommandFor(null), "null path");
+            Equal(null, StartupRegistration.CommandFor("   "), "blank path");
         }
 
         static void True(bool value, string label)

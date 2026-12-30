@@ -108,6 +108,19 @@ namespace Headroom
             if (HeadroomOptions.FixtureMode) SetupFixtureWatcher();
             else SetupCredentialWatchers();
 
+            // The Run key is the source of truth for this setting: an entry removed outside
+            // the app stays removed, and the path follows the exe when it is moved.
+            if (!HeadroomOptions.FixtureMode)
+            {
+                StartupRegistration.RefreshPathIfRegistered();
+                bool registered = StartupRegistration.IsEnabled();
+                if (registered != settings.StartWithWindows)
+                {
+                    settings.StartWithWindows = registered;
+                    settings.Save();
+                }
+            }
+
             MouseDown += OnMouseDown;
             MouseMove += OnMouseMove;
             MouseUp += (s, e) =>
